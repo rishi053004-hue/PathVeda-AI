@@ -1,7 +1,12 @@
+
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL
+    ? `${API_BASE_URL.replace(/\/$/, '')}/api`
+    : '/api',
   timeout: 15000,
 });
 
@@ -16,7 +21,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && !err.config?.url?.includes('/auth/login')) {
+    if (
+      err.response?.status === 401 &&
+      !err.config?.url?.includes('/auth/login')
+    ) {
       localStorage.removeItem('cg_token');
       localStorage.removeItem('cg_user');
     }
